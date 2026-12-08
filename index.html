@@ -1,4 +1,3 @@
-!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
@@ -6,25 +5,70 @@
     <meta name="keywords" content="古诗，诗词，历史，文化">
     <title>古诗词网</title>
     <style>
-        p{font-family: 楷书;color: blueviolet;}
+        p{font-family:楷体;
+          color: blueviolet;}
+        h1{color: blue;}
+        h2{color: cadetblue;}
+        button{
+            border: #f3dada;
+            border-radius: 10px;
+            width: 80px;
+            height: 30px;
+            margin: 20px;
+        }
+
+        .video-button{
+            color: blueviolet;
+            background-color: cornflowerblue;
+        }
+
+        nav ul li{
+            float: left;
+            margin:10px;
+            padding: 5px;
+        }
+        nav ul{
+            float: left;
+            margin-left: 200px;
+            padding: 0px;
+        }
+        nav form{
+            float: left;
+            margin: 10px;
+            padding: 5px;
+        }
+        a:link{
+            text-decoration: none;
+            color:black;
+        }
+        a:visited{
+            color: blue(235, 231, 106);
+        }
+        a:hover{
+            color: blueviolet;
+        }
+        a:active{
+            outline: 2px  solid coral;
+        }
     </style>
 </head>
 <body>
     <header>
-        <img src="assets\微信图片_20261028123314_14_413.jpg">
+        <img src="微信图片_20261130114824_40_413.jpg" width="1920" height="800" align="center">
+        <p><a href="login.html">登录/注册</a></p>
     </header>
-    <div align="center">
-        <nav aria-label="主导航">
-            <a href="index.html">首页</a>
-            <a href="/tangshi.html" target="-self">唐诗</a>
-            <a href="/songci.html" target="-self">宋词</a>
-            <a href="yuanqu.html">元曲</a>
-        </nav>
+    <nav aria-label="主导航">
+        <ul>
+            <li><a href="index.html">首页</a>
+            <li><a href="tangshi.html">唐诗</a>
+            <li><a href="songci.html">宋词</a>
+            <li><a href="yuanqu.html">元曲</a>
+        </ul>
         <form action="#" method="get">
            <input type="text" name="search" placeholder="请输入搜索内容">
            <button type="submit">搜索</button>
         </form>
-    </div>
+    </nav>
     <main>
         <div id="content" style="background-color:#EEEEEE;height:100%;width:70%;float:left;" align="center">
             <div id="daily" style="background-color:#f3dada;height:70%;width:100%;float:left;" align="center"> 
@@ -119,23 +163,23 @@
                     <li>清</li>
                 </ol>
         </div>
-<main align="center">
+    <main align="center">
     <div id="video-area"  style="height:100%;width: 100%;float: left;"v align="center">
-        <h1>宋词：咏鹅</h1>
-        <video src="抖音20261129-825522.mp4" width="80%" height="500px" controls>
+        <h1>古诗词宣传</h1>
+        <video src="抖音20261130-143211.mp4" width="80%" height="500px" controls>
          </video>
     </div>
-    <div id="comment" style="height: 100%;width: 100%;float: left;" align="center">
-     <h1>评论区</h1>
-     <form action="#" method="post">
-2       <textarea name="comment" rows="10" cols="30" placeholder="请输入评论内容"></textarea>​
-3       <br/>​
-4       <button type="submit">提交评论</button>​  
-5</form>
-    </main>
-       <footer>
-         <hr />
-        <img  src="assets\logo.png" width="380" height="80" alt="古诗词网">
+    <div id="comment" style="height: 50%;width: 100%;float: left;" align="center">
+        <h1>评论区</h1>
+        <form action="#" method="post">
+       <textarea name="comment" rows="10" cols="30" placeholder="请输入评论内容"></textarea>​
+       <br/>​
+       <button type="submit">提交评论</button>​  
+    </form>
+</main>
+        <footer>
+            <hr />
+            <img  src="assets\logo.png" width="380" height="80" alt="古诗词网">
     </a>
         <button>点赞</button>
         <button>转发</button>

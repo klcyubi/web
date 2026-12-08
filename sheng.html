@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>纯净粉色毛绒圣诞树</title>
+    <style>
+        body { margin: 0; padding: 0; overflow: hidden; background-color: #08080c; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, centerX, baseY;
+    let time = 0;
+    
+    let strokes = [];      // 笔触
+    let snowflakes = [];   // 雪花
+    let ornaments = [];    // 装饰球
+    let ribbon = [];       // 丝带点
+
+    // 初始化
+    function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        centerX = width / 2;
+        baseY = height * 0.85;
+        init();
+    }
+    window.addEventListener('resize', resize);
+
+    function init() {
+        strokes = [];
+        snowflakes = [];
+        ornaments = [];
+        ribbon = [];
+
+        const treeHeight = height * 0.65;
+        const maxWidth = width * 0.35;
+
+        // 1. 生成干净分层的笔触
+        const strokeCount = 8000;
+        for (let i = 0; i < strokeCount; i++) {
+            let p = Math.pow(Math.random(), 0.7); // 底部多，顶部少
+            let y = baseY - p * treeHeight;
+            let currentWidth = (1 - p) * maxWidth;
+            
+            // 笔触坐标
+            let startX = centerX + (Math.random() - 0.5) * currentWidth;
+            let angle = Math.PI / 2 + (startX - centerX) / maxWidth * 1.5 + (Math.random() - 0.5) * 0.5; // 向外下方发散
+            let length = Math.random() * 12 + 6; // 长度
+            
+            let endX = startX + Math.cos(angle) * length;
+            let endY = y + Math.sin(angle) * length;
+
+            // 颜色分层
+            let color;
+            let rand = Math.random();
+            if (rand < 0.15) {
+                // 浅色高光（毛尖）
+                color = `rgba(255, 230, 240, ${Math.random() * 0.4 + 0.6})`;
+            } else if (rand < 0.6) {
+                // 主粉色
+                color = `rgba(240, 150, 180, ${Math.random() * 0.4 + 0.5})`;
+            } else {
+                // 暗粉色（阴影）
+                color = `rgba(180, 80, 120, ${Math.random() * 0.4 + 0.4})`;
+            }
+
+            strokes.push({
+                x1: startX, y1: y, x2: endX, y2: endY,
+                color: color,
+                lineWidth: Math.random() * 1.5 + 0.5
+            });
+        }
+
+        // 2. 生成环绕丝带
+        for (let i = 0; i < 300; i++) {
+            let p = i / 300;
+            let y = baseY - p * treeHeight;
+            let currentWidth = (1 - p) * maxWidth;
+            let angle = p * Math.PI * 12; // 缠绕圈数
+            if (Math.cos(angle) > 0) {
+                ribbon.push({
+                    x: centerX + Math.sin(angle) * currentWidth * 0.95,
+                    y: y + Math.sin(angle) * 10,
+                    alpha: Math.cos(angle) // 产生前后遮挡感
+                });
+            }
+        }
+
+        // 3. 生成红色小球
+        for (let i = 0; i < 40; i++) {
+            let p = Math.random() * 0.85;
+            let y = baseY - p * treeHeight;
+            let currentWidth = (1 - p) * maxWidth;
+            ornaments.push({
+                x: centerX + (Math.random() - 0.5) * currentWidth * 0.8,
+                y: y,
+                r: Math.random() * 3 + 2,
+            });
+        }
+
+        // 4. 生成纯白雪花
+        for (let i = 0; i < 80; i++) {
+            snowflakes.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 1.5 + 0.5,
+                speedY: Math.random() * 0.8 + 0.4,
+                speedX: Math.random() * 0.4 - 0.2,
+                alpha: Math.random() * 0.6 + 0.4
+            });
+        }
+    }
+
+    // 绘制星星（无杂乱光束）
+    function drawStar(cx, cy, spikes, outer, inner, color) {
+        ctx.beginPath();
+        let rot = Math.PI / 2 * 3;
+        let step = Math.PI / spikes;
+        ctx.moveTo(cx, cy - outer);
+        for (let i = 0; i < spikes; i++) {
+            ctx.lineTo(cx + Math.cos(rot) * outer, cy + Math.sin(rot) * outer);
+            rot += step;
+            ctx.lineTo(cx + Math.cos(rot) * inner, cy + Math.sin(rot) * inner);
+            rot += step;
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+    }
+
+    // 动画循环
+    function animate() {
+        time += 0.02;
+
+        // 彻底清空背景，不留残影
+        ctx.fillStyle = '#08080c';
+        ctx.fillRect(0, 0, width, height);
+
+        const treeHeight = height * 0.65;
+        let topY = baseY - treeHeight - 10;
+
+        // --- 绘制底部柔和光晕 ---
+        let bottomGlow = ctx.createRadialGradient(centerX, baseY - 20, 10, centerX, baseY - 20, width * 0.35);
+        bottomGlow.addColorStop(0, 'rgba(255, 180, 200, 0.15)');
+        bottomGlow.addColorStop(1, 'rgba(255, 180, 200, 0)');
+        ctx.fillStyle = bottomGlow;
+        ctx.beginPath();
+        ctx.ellipse(centerX, baseY - 10, width * 0.35, 50, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // --- 绘制树干 ---
+        ctx.fillStyle = '#4a2a2b';
+        ctx.beginPath();
+        ctx.moveTo(centerX - 12, baseY);
+        ctx.lineTo(centerX + 12, baseY);
+        ctx.lineTo(centerX + 8, baseY - 50);
+        ctx.lineTo(centerX - 8, baseY - 50);
+        ctx.fill();
+
+        // --- 绘制笔触树冠 ---
+        ctx.lineCap = 'round';
+        strokes.forEach(s => {
+            ctx.beginPath();
+            ctx.moveTo(s.x1, s.y1);
+            ctx.lineTo(s.x2, s.y2);
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = s.lineWidth;
+            ctx.stroke();
+        });
+
+        // --- 绘制红色小球 ---
+        ornaments.forEach(o => {
+            ctx.beginPath();
+            ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff3355';
+            ctx.fill();
+            // 轻微的高光点，不刺眼
+            ctx.beginPath();
+            ctx.arc(o.x - o.r*0.3, o.y - o.r*0.3, o.r*0.3, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.fill();
+        });
+
+        // --- 绘制丝带 ---
+        ctx.beginPath();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+        ribbon.forEach((pt, index) => {
+            ctx.globalAlpha = pt.alpha;
+            if (index === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+        ctx.globalAlpha = 1.0; // 恢复
+
+        // --- 绘制顶部星光（只留柔和光晕） ---
+        let glowRadius = 80 + Math.sin(time * 2) * 5; // 轻微呼吸
+        let topGlow = ctx.createRadialGradient(centerX, topY, 0, centerX, topY, glowRadius);
+        topGlow.addColorStop(0, 'rgba(255, 250, 220, 0.4)');
+        topGlow.addColorStop(0.5, 'rgba(255, 230, 240, 0.1)');
+        topGlow.addColorStop(1, 'rgba(255, 230, 240, 0)');
+        ctx.fillStyle = topGlow;
+        ctx.beginPath();
+        ctx.arc(centerX, topY, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 星星本体
+        drawStar(centerX, topY, 4, 18, 3, '#fffcee');
+        drawStar(centerX, topY, 4, 10, 2, '#ffffff');
+
+        // --- 绘制雪花（纯白清晰，无拖尾） ---
+        ctx.fillStyle = '#ffffff';
+        snowflakes.forEach(s => {
+            s.y += s.speedY;
+            s.x += s.speedX + Math.sin(s.y * 0.02) * 0.3; // 微风吹拂感
+            if (s.y > height || s.x < 0 || s.x > width) {
+                s.y = -10;
+                s.x = Math.random() * width;
+            }
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.globalAlpha = s.alpha;
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1.0;
+
+        requestAnimationFrame(animate);
+    }
+
+    // 启动
+    resize();
+    animate();
+</script>
+</body>
+</html>
